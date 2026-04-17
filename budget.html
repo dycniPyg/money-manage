@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>봄이네 가계부 💰 돈 관리 대작전!</title>
+  <meta name="description" content="짱구는 못말려 스타일의 재미있는 가계부 앱 - 수익·지출·자산 관리를 한눈에!" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@300;400;700&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream: #FFF9E6;
+      --yellow: #FFD93D;
+      --yellow-dark: #E8C200;
+      --orange: #FF8C42;
+      --red: #FF4444;
+      --red-soft: #FFE0E0;
+      --green: #4CAF50;
+      --green-soft: #E8F5E9;
+      --blue: #2196F3;
+      --blue-soft: #E3F2FD;
+      --purple: #9C27B0;
+      --brown: #795548;
+      --brown-light: #BCAAA4;
+      --ink: #1A1A2E;
+      --ink-soft: #4A4A6A;
+      --panel-bg: #FFFBF0;
+      --border-ink: #2B1810;
+      --shadow-cartoon: 4px 4px 0px #2B1810;
+      --shadow-hover: 6px 6px 0px #2B1810;
+      --radius-bubble: 24px;
+      --radius-card: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: var(--cream);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(255,217,61,0.15) 0%, transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(255,140,66,0.12) 0%, transparent 40%),
+        repeating-linear-gradient(
+          45deg,
+          transparent,
+          transparent 40px,
+          rgba(255,217,61,0.04) 40px,
+          rgba(255,217,61,0.04) 41px
+        );
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    /* ── 만화 스타일 공통 ── */
+    .comic-border {
+      border: 3px solid var(--border-ink);
+      box-shadow: var(--shadow-cartoon);
+    }
+
+    .comic-border:hover {
+      box-shadow: var(--shadow-hover);
+      transform: translate(-1px, -1px);
+      transition: all 0.15s ease;
+    }
+
+    .speech-bubble {
+      position: relative;
+      background: white;
+      border: 3px solid var(--border-ink);
+      border-radius: var(--radius-bubble);
+      padding: 10px 16px;
+      box-shadow: 3px 3px 0px var(--border-ink);
+    }
+
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -14px;
+      left: 20px;
+      width: 0;
+      height: 0;
+      border-left: 10px solid transparent;
+      border-right: 6px solid transparent;
+      border-top: 14px solid var(--border-ink);
+    }
+
+    .speech-bubble::before {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 21px;
+      width: 0;
+      height: 0;
+      border-left: 9px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 12px solid white;
+      z-index: 1;
+    }
+
+    /* ── 앱 레이아웃 ── */
+    .app {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+    }
+
+    /* ── 사이드바 ── */
+    .sidebar {
+      background: var(--yellow);
+      border-right: 4px solid var(--border-ink);
+      padding: 20px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .brand {
+      background: var(--border-ink);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      color: var(--yellow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .brand::before {
+      content: '🌟';
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      font-size: 40px;
+      opacity: 0.15;
+    }
+
+    .brand-icon {
+      font-size: 42px;
+      display: block;
+      animation: wiggle 2s ease-in-out infinite;
+    }
+
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(-5deg); }
+      50% { transform: rotate(5deg); }
+    }
+
+    .brand h1 {
+      font-family: 'Gaegu', cursive;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--yellow);
+      margin-top: 6px;
+      line-height: 1.3;
+    }
+
+    .brand p {
+      font-size: 11px;
+      color: rgba(255,217,61,0.75);
+      margin-top: 4px;
+    }
+
+    .section-label {
+      font-family: 'Gaegu', cursive;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--border-ink);
+      padding: 4px 10px;
+      background: rgba(255,255,255,0.5);
+      border-radius: 8px;
+      border: 2px solid var(--border-ink);
+      text-align: center;
+      letter-spacing: 0.1em;
+    }
+
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .nav button {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 3px solid var(--border-ink);
+      background: white;
+      border-radius: 14px;
+      padding: 12px 14px;
+      color: var(--ink);
+      font-family: 'Gaegu', cursive;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 3px 3px 0px var(--border-ink);
+      transition: all 0.1s ease;
+      text-align: left;
+    }
+
+    .nav button:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 5px 5px 0px var(--border-ink);
+    }
+
+    .nav button.active {
+      background: var(--orange);
+      color: white;
+      transform: translate(-2px, -2px);
+      box-shadow: 5px 5px 0px var(--border-ink);
+    }
+
+    .nav button .nav-emoji { font-size: 20px; }
+
+    .sidebar-tip {
+      background: white;
+      border: 3px solid var(--border-ink);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 3px 3px 0px var(--border-ink);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .sidebar-tip strong { color: var(--orange); font-family: 'Gaegu', cursive; font-size: 15px; }
+
+    /* ── 메인 콘텐츠 ── */
+    .content {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    /* ── 상단바 ── */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 3px dashed var(--yellow-dark);
+    }
+
+    .title-wrap h2 {
+      font-family: 'Gaegu', cursive;
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--border-ink);
+      line-height: 1.2;
+    }
+
+    .title-wrap p {
+      font-size: 14px;
+      color: var(--ink-soft);
+      margin-top: 4px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      border: 2.5px solid var(--border-ink);
+      background: white;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-family: 'Gaegu', cursive;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 2px 2px 0px var(--border-ink);
+      transition: all 0.1s;
+    }
+
+    .chip:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0px var(--border-ink);
+    }
+
+    .btn {
+      border: 3px solid var(--border-ink);
+      border-radius: 14px;
+      padding: 10px 18px;
+      font-family: 'Gaegu', cursive;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 3px 3px 0px var(--border-ink);
+      transition: all 0.12s;
+    }
+
+    .btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 5px 5px 0px var(--border-ink);
+    }
+
+    .btn.primary {
+      background: var(--orange);
+      color: white;
+    }
+
+    .btn.success { background: var(--green); color: white; }
+    .btn.plain { background: white; }
+
+    /* ── 화면 ── */
+    .screen { display: none; flex-direction: column; gap: 20px; }
+    .screen.active { display: flex; }
+
+    /* ── 패널(카드) ── */
+    .panel {
+      background: var(--panel-bg);
+      border: 3px solid var(--border-ink);
+      border-radius: var(--radius-bubble);
+      padding: 20px;
+      box-shadow: 4px 4px 0px var(--border-ink);
+    }
+
+    .panel.yellow-bg { background: #FFFAE0; }
+    .panel.orange-bg { background: #FFF3EC; }
+    .panel.blue-bg   { background: #EDF5FF; }
+    .panel.green-bg  { background: #EEF9EE; }
+
+    .panel-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 2.5px dashed #D4C090;
+    }
+
+    .panel-title h3 {
+      font-family: 'Gaegu', cursive;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .panel-title h3 .panel-emoji { font-size: 22px; margin-right: 6px; }
+
+    .panel-sub {
+      font-size: 12px;
+      color: var(--ink-soft);
+      background: rgba(255,255,255,0.8);
+      border: 2px solid var(--border-ink);
+      border-radius: 8px;
+      padding: 3px 10px;
+    }
+
+    /* ── KPI 그리드 ── */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .kpi {
+      background: white;
+      border: 3px solid var(--border-ink);
+      border-radius: 16px;
+      padding: 16px 14px;
+      box-shadow: 3px 3px 0px var(--border-ink);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.12s;
+    }
+
+    .kpi:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0px var(--border-ink); }
+
+    .kpi::after {
+      content: attr(data-emoji);
+      position: absolute;
+      right: -4px;
+      bottom: -4px;
+      font-size: 36px;
+      opacity: 0.12;
+    }
+
+    .kpi label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .kpi strong {
+      display: block;
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .delta {
+      font-family: 'Gaegu', cursive;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+    .delta.good { background: var(--green-soft); color: #2E7D32; border: 1.5px solid #A5D6A7; }
+    .delta.warn { background: #FFF3E0; color: #E65100; border: 1.5px solid #FFCC80; }
+    .delta.bad  { background: var(--red-soft); color: var(--red); border: 1.5px solid #FFABAB; }
+
+    /* ── 2/3 그리드 ── */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .hero   { display: grid; grid-template-columns: 3fr 2fr; gap: 20px; }
+
+    /* ── 만화 차트 영역 ── */
+    .chart-wrap {
+      background: white;
+      border: 2.5px solid var(--border-ink);
+      border-radius: 14px;
+      height: 200px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .bars {
+      position: absolute;
+      inset: 14px 16px 14px 16px;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .bar-group {
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 5px;
+      height: 100%;
+    }
+
+    .bar {
+      width: 18px;
+      border-radius: 8px 8px 3px 3px;
+      border: 2px solid rgba(0,0,0,0.25);
+      background: linear-gradient(180deg, #FFD93D, var(--orange));
+      transition: height 0.4s cubic-bezier(.34,1.56,.64,1);
+    }
+
+    .bar.income { background: linear-gradient(180deg, #81C784, var(--green)); }
+    .bar.expense { background: linear-gradient(180deg, #EF9A9A, var(--red)); }
+
+    .chart-legend {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--ink-soft);
+      margin-top: 10px;
+    }
+
+    .chart-legend span {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 700;
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid var(--border-ink);
+      display: inline-block;
+    }
+
+    .line-chart {
+      position: absolute;
+      inset: 0;
+    }
+    .line-chart svg { width: 100%; height: 100%; }
+
+    /* ── 도넛 차트 ── */
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 180px;
+    }
+
+    .donut {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: conic-gradient(
+        var(--blue) 0 34%,
+        var(--green) 34% 56%,
+        var(--orange) 56% 76%,
+        var(--purple) 76% 100%
+      );
+      box-shadow: inset 0 0 0 36px #FFFBF0, 0 0 0 3px var(--border-ink);
+      display: grid;
+      place-items: center;
+      font-family: 'Gaegu', cursive;
+      font-size: 14px;
+      font-weight: 700;
+      position: relative;
+    }
+
+    /* ── 리스트 ── */
+    .list { display: flex; flex-direction: column; gap: 10px; }
+
+    .list-row {
+      display: grid;
+      grid-template-columns: 80px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      background: white;
+      border: 2.5px solid var(--border-ink);
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: 2px 2px 0px var(--border-ink);
+      transition: transform 0.1s;
+    }
+
+    .list-row:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0px var(--border-ink); }
+
+    .list-date {
+      font-family: 'Gaegu', cursive;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      background: #F5F5F5;
+      border: 2px solid #DDD;
+      border-radius: 8px;
+      padding: 3px 6px;
+      text-align: center;
+    }
+
+    .list-main strong { display: block; font-size: 14px; font-weight: 900; }
+    .list-main small  { font-size: 12px; color: var(--ink-soft); }
+
+    /* ── 배지 ── */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-family: 'Gaegu', cursive;
+      font-size: 14px;
+      font-weight: 700;
+      border: 2.5px solid var(--border-ink);
+      box-shadow: 2px 2px 0px var(--border-ink);
+    }
+
+    .badge.income { background: var(--green-soft); color: #2E7D32; }
+    .badge.expense { background: var(--red-soft); color: var(--red); }
+    .badge.neutral { background: var(--blue-soft); color: #1565C0; }
+    .badge.warn { background: #FFF3E0; color: #E65100; }
+
+    /* ── 폼 ── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+
+    .field label {
+      font-family: 'Gaegu', cursive;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .field input, .field select, .field textarea {
+      border: 2.5px solid var(--border-ink);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 14px;
+      background: white;
+      box-shadow: 2px 2px 0px var(--border-ink);
+      outline: none;
+      transition: box-shadow 0.1s;
+      width: 100%;
+      color: var(--ink);
+    }
+
+    .field input:focus, .field select:focus, .field textarea:focus {
+      box-shadow: 3px 3px 0px var(--orange);
+      border-color: var(--orange);
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    /* ── 테이블 ── */
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 6px;
+      font-size: 14px;
+    }
+
+    table thead th {
+      font-family: 'Gaegu', cursive;
+      font-size: 14px;
+      color: var(--ink-soft);
+      text-align: left;
+      padding: 6px 12px;
+    }
+
+    table tbody tr {
+      background: white;
+      border: 2px solid var(--border-ink);
+      transition: transform 0.1s;
+    }
+
+    table tbody tr:hover { transform: translateX(2px); }
+
+    table tbody td {
+      padding: 12px 12px;
+      border-top: 2px solid var(--border-ink);
+      border-bottom: 2px solid var(--border-ink);
+    }
+
+    table tbody td:first-child {
+      border-left: 2px solid var(--border-ink);
+      border-radius: 10px 0 0 10px;
+    }
+
+    table tbody td:last-child {
+      border-right: 2px solid var(--border-ink);
+      border-radius: 0 10px 10px 0;
+    }
+
+    /* ── 인사이트 카드 ── */
+    .insight { display: flex; flex-direction: column; gap: 10px; }
+
+    .insight-card {
+      background: white;
+      border: 2.5px solid var(--border-ink);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 2px 2px 0px var(--border-ink);
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .insight-emoji { font-size: 28px; flex-shrink: 0; }
+
+    .insight-card strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+
+    .insight-card p {
+      font-size: 13px;
+      color: var(--ink-soft);
+      line-height: 1.5;
+    }
+
+    /* ── 자산 현황 요약 ── */
+    .asset-bar-wrap { margin-top: 12px; }
+
+    .asset-bar-item {
+      display: grid;
+      grid-template-columns: 80px 1fr 70px;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .asset-bar-item label {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .asset-bar-bg {
+      height: 16px;
+      background: #EEE;
+      border: 2px solid var(--border-ink);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .asset-bar-fill {
+      height: 100%;
+      border-radius: 6px;
+      transition: width 0.6s cubic-bezier(.34,1.56,.64,1);
+    }
+
+    .asset-bar-item span {
+      font-family: 'Gaegu', cursive;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    /* ── 보고서 미리보기 ── */
+    .report-preview {
+      background: white;
+      border: 3px dashed var(--border-ink);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .report-preview h4 {
+      font-family: 'Gaegu', cursive;
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    /* ── 스타 꾸밈 ── */
+    .star-deco {
+      display: inline-block;
+      animation: spin 4s linear infinite;
+      font-size: 20px;
+    }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    /* ── 총자산 강조 배너 ── */
+    .hero-banner {
+      background: var(--border-ink);
+      border-radius: 20px;
+      padding: 20px 24px;
+      color: var(--yellow);
+      box-shadow: 5px 5px 0px var(--yellow-dark);
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .hero-banner::before {
+      content: '💰';
+      position: absolute;
+      font-size: 80px;
+      right: -10px;
+      top: -10px;
+      opacity: 0.15;
+    }
+
+    .hero-banner::after {
+      content: '🎉';
+      position: absolute;
+      font-size: 60px;
+      left: -10px;
+      bottom: -10px;
+      opacity: 0.15;
+    }
+
+    .hero-banner .label {
+      font-family: 'Gaegu', cursive;
+      font-size: 14px;
+      opacity: 0.8;
+      margin-bottom: 4px;
+    }
+
+    .hero-banner .amount {
+      font-family: 'Gaegu', cursive;
+      font-size: 38px;
+      font-weight: 700;
+      color: var(--yellow);
+      text-shadow: 2px 2px 0 rgba(0,0,0,0.3);
+    }
+
+    .hero-banner .sub {
+      font-size: 12px;
+      opacity: 0.7;
+      margin-top: 6px;
+    }
+
+    /* ── 모바일 하단 nav ── */
+    .bottom-nav { display: none; }
+
+    /* ── 반응형 ── */
+    @media (max-width: 1100px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .hero { grid-template-columns: 1fr; }
+      .grid-3 { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 860px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .content { padding: 16px; padding-bottom: 80px; }
+      .grid-2, .grid-3, .kpi-grid, .form-grid { grid-template-columns: 1fr; }
+      .bottom-nav {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        position: fixed;
+        bottom: 0; left: 0; right: 0;
+        background: var(--yellow);
+        border-top: 3px solid var(--border-ink);
+        padding: 6px;
+        z-index: 100;
+        gap: 4px;
+      }
+      .bottom-nav button {
+        border: 2px solid var(--border-ink);
+        background: white;
+        border-radius: 12px;
+        padding: 8px 4px;
+        font-family: 'Gaegu', cursive;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+      }
+      .bottom-nav button.active {
+        background: var(--orange);
+        color: white;
+      }
+    }
+
+    /* 스크롤바 스타일 */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--cream); }
+    ::-webkit-scrollbar-thumb {
+      background: var(--yellow-dark);
+      border-radius: 4px;
+      border: 2px solid var(--border-ink);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <!-- ════════════ 사이드바 ════════════ -->
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-icon">💰</span>
+        <h1>봄이네 가계부<br/>돈 관리 대작전!</h1>
+        <p>2019 ~ 2026 부자 되기 프로젝트</p>
+      </div>
+
+      <div class="section-label">✨ 메뉴 선택하기 ✨</div>
+
+      <nav class="nav" id="sideNav">
+        <button class="active" data-screen="dashboard" id="nav-dashboard">
+          <span class="nav-emoji">🏠</span> 대시보드
+        </button>
+        <button data-screen="income" id="nav-income">
+          <span class="nav-emoji">💵</span> 수익 관리
+        </button>
+        <button data-screen="expense" id="nav-expense">
+          <span class="nav-emoji">🛒</span> 지출 관리
+        </button>
+        <button data-screen="assets" id="nav-assets">
+          <span class="nav-emoji">🏦</span> 자산 · 부채
+        </button>
+        <button data-screen="analysis" id="nav-analysis">
+          <span class="nav-emoji">📊</span> 통합 분석
+        </button>
+        <button data-screen="report" id="nav-report">
+          <span class="nav-emoji">📋</span> 보고서
+        </button>
+      </nav>
+
+      <div class="sidebar-tip">
+        <strong>💡 오늘의 조언!</strong><br/>
+        <span style="font-size:12px;color:#4A4A6A;">근로 소득과 투자로 총 자산 <b>11.1억 원</b> 달성 중! 꾸준히 저축하자! 🎯</span>
+      </div>
+      <div class="sidebar-tip">
+        <strong>📌 핵심 가치</strong><br/>
+        <span style="font-size:12px;color:#4A4A6A;">수익/지출 기록 → 자산/부채 관리 → 순자산 분석 → 차트 시각화 → 보고서 생성을 한 흐름으로!</span>
+      </div>
+    </aside>
+
+    <!-- ════════════ 메인 콘텐츠 ════════════ -->
+    <main class="content">
+      <!-- 상단바 -->
+      <div class="topbar">
+        <div class="title-wrap">
+          <h2 id="screenTitle">
+            <span class="star-deco">⭐</span>
+            대시보드
+          </h2>
+          <p id="screenDesc">전체 재무 상태를 한눈에 파악하고 빠르게 기록할 수 있는 홈 화면</p>
+        </div>
+        <div class="top-actions">
+          <button class="chip" id="monthChip">📅 2026년 4월</button>
+          <button class="chip" id="alertBtn">🔔 알림</button>
+          <button class="btn primary" id="quickAddBtn">+ 빠른 등록</button>
+        </div>
+      </div>
+
+      <!-- ════ 대시보드 화면 ════ -->
+      <section class="screen active" id="dashboard">
+
+        <!-- 총자산 배너 -->
+        <div class="hero-banner">
+          <p class="label">🎊 누적 총자산</p>
+          <p class="amount">₩11.1억 원 돌파!</p>
+          <p class="sub">근로, 사업, 투자소득 모두 합산 · 2019~2026 성현&amp;지혜 부부</p>
+        </div>
+
+        <!-- KPI 요약 -->
+        <div class="panel yellow-bg">
+          <div class="panel-title">
+            <h3><span class="panel-emoji">📈</span>이번 달 재무 요약</h3>
+            <span class="panel-sub">전월 대비 변화율 포함</span>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi" data-emoji="💰">
+              <label>총수익</label>
+              <strong>₩6,850,000</strong>
+              <span class="delta good">▲ +8.2%</span>
+            </div>
+            <div class="kpi" data-emoji="🛒">
+              <label>총지출</label>
+              <strong>₩3,120,000</strong>
+              <span class="delta warn">▲ +3.4%</span>
+            </div>
+            <div class="kpi" data-emoji="✨">
+              <label>순수익</label>
+              <strong>₩3,730,000</strong>
+              <span class="delta good">▲ +11.9%</span>
+            </div>
+            <div class="kpi" data-emoji="🏆">
+              <label>순자산</label>
+              <strong>₩128,400,000</strong>
+              <span class="delta good">▲ +2.6%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 차트 + 인사이트 -->
+        <div class="hero">
+          <div class="panel">
+            <div class="panel-title">
+              <h3><span class="panel-emoji">📊</span>월별 수익 · 지출 추이</h3>
+              <span class="panel-sub">최근 6개월</span>
+            </div>
+            <div class="chart-wrap">
+              <div class="bars">
+                <div class="bar-group">
+                  <div class="bar income" style="height:58%"></div>
+                  <div class="bar expense" style="height:45%"></div>
+                </div>
+                <div class="bar-group">
+                  <div class="bar income" style="height:68%"></div>
+                  <div class="bar expense" style="height:47%"></div>
+                </div>
+                <div class="bar-group">
+                  <div class="bar income" style="height:64%"></div>
+                  <div class="bar expense" style="height:51%"></div>
+                </div>
+                <div class="bar-group">
+                  <div class="bar income" style="height:78%"></div>
+                  <div class="bar expense" style="height:49%"></div>
+                </div>
+                <div class="bar-group">
+                  <div class="bar income" style="height:73%"></div>
+                  <div class="bar expense" style="height:54%"></div>
+                </div>
+                <div class="bar-group">
+                  <div class="bar income" style="height:82%"></div>
+                  <div class="bar expense" style="height:56%"></div>
+                </div>
+              </div>
+            </div>
+            <div class="chart-legend">
+              <span><i class="legend-dot" style="background:var(--green)"></i>수익</span>
+              <span><i class="legend-dot" style="background:var(--red)"></i>지출</span>
+            </div>
+          </div>
+
+          <div class="panel blue-bg">
+            <div class="panel-title">
+              <h3><span class="panel-emoji">💡</span>핵심 인사이트</h3>
+              <span class="panel-sub">자동 해석</span>
+            </div>
+            <div class="insight">
+              <div class="insight-card">
+                <span class="insight-emoji">💪</span>
+                <div>
+                  <strong>저축률 54.5% 달성!</strong>
+                  <p>이번 달 순수익 비중이 높아 재무 안정성이 개선되고 있어요!</p>
+                </div>
+              </div>
+              <div class="insight-card">
+                <span class="insight-emoji">⚠️</span>
+                <div>
+                  <strong>고정 지출 관리 필요</strong>
+                  <p>주거비와 보험료 비중이 높아요. 장기 구조 점검이 필요해요!</p>
+                </div>
+              </div>
+              <div class="insight-card">
+                <span class="insight-emoji">📈</span>
+                <div>
+                  <strong>투자소득 비중 상승 중!</strong>
+                  <p>투자소득이 증가해 수익 포트폴리오가 다변화되고 있어요!</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 자산 추이 + 최근 내역 -->
+        <div class="grid-2">
+          <div class="panel green-bg">
+            <div class="panel-title">
+              <h3><span class="panel-emoji">🏠</span>자산 · 부채 · 순자산</h3>
+              <span class="panel-sub">기준일별 추이</span>
+            </div>
+            <div class="chart-wrap">
+              <div class="line-chart">
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" style="stop-color:#2196F3;stop-opacity:1" />
+                      <stop offset="100%" style="stop-color:#21CBF3;stop-opacity:1" />
+                    </linearGradient>
+                  </defs>
+                  <polyline points="0,72 16,67 32,60 48,58 64,51 80,44 100,38"
+                    fill="none" stroke="#2196F3" stroke-width="3.5"
+                    stroke-linecap="round" stroke-linejoin="round"/>
+                  <polyline points="0,56 16,57 32,54 48,52 64,49 80,46 100,43"
+                    fill="none" stroke="#FF4444" stroke-width="3.5"
+                    stroke-linecap="round" stroke-linejoin="round"/>
+                  <polyline points="0,80 16,76 32,70 48,66 64,58 80,50 100,42"
+                    fill="none" stroke="#4CAF50" stroke-width="3.5"
+                    stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
+            <div class="chart-legend">
+              <span><i class="legend-dot" style="background:#2196F3"></i>자산</span>
+              <span><i class="legend-dot" style="background:#FF4444"></i>부채</span>
+              <span><i class="legend-dot" style="background:#4CAF50"></i>순자산</span>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">
+              <h3><span class="panel-emoji">🧾</span>최근 입력 내역</h3>
+              <span class="panel-sub">수익/지출 최신순</span>
+            </div>
+            <div class="list">
+              <div class="list-row">
+                <div class="list-date">04/16</div>
+                <div class="list-main">
+                  <strong>배당금 수익</strong>
+                  <small>부수익 · 투자소득</small>
+                </div>
+                <span class="badge income">+₩120,000</span>
+              </div>
+              <div class="list-row">
+                <div class="list-date">04/15</div>
+                <div class="list-main">
+                  <strong>식비</strong>
+                  <small>변동지출 · 외식</small>
+                </div>
+                <span class="badge expense">-₩38,000</span>
+              </div>
+              <div class="list-row">
+                <div class="list-date">04/14</div>
+                <div class="list-main">
+                  <strong>월급</strong>
+                  <small>주수익 · 근로소득</small>
+                </div>
+                <span class="badge income">+₩4,800,000</span>
+              </div>
+              <div class="list-row">
+                <div class="list-date">04/12</div>
+                <div class="list-main">
+                  <strong>보험료</strong>
+                  <small>고정지출 · 금융/보장</small>
+                </div>
+                <span class="badge expense">-₩210,000</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════ 수익 관리 화면 ════ -->
+      <section class="screen" id="income">
+        <div class="panel yellow-bg">
+          <div class="panel-title">
+            <h3><span class="panel-emoji">💵</span>수익 요약</h3>
+            <span class="panel-sub">이번 달 기준</span>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi" data-emoji="💼">
+              <label>누적 근로소득</label>
+              <strong>₩1.95억 원</strong>
+              <span class="delta good">생활비·대출 제외 순수액</span>
+            </div>
+            <div class="kpi" data-emoji="📦">
+              <label>사업소득</label>
+              <strong>₩272,563,925</strong>
+              <span class="delta good">쉐어하우스 운영 등</span>
+            </div>
+            <div class="kpi" data-emoji="📈">
+              <label>미국 주식 수익</label>
+              <strong>₩305,017,528</strong>
+              <span class="delta good">실현 수익 + 자산 가치 증가</span>
+            </div>
+            <div class="kpi" data-emoji="🏠">
+              <label>부동산 시세 상승</label>
+              <strong>₩528,000,000</strong>
+              <span class="delta good">세종·춘천·김음 지역</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-title">
+              <h3><span class="panel-emoji">📋</span>수익 목록</h3>
+              <span class="panel-sub">필터 · 통계 · 상세</span>
+            </div>
+            <div class="toolbar">
+              <button class="chip">📅 이번 달</button>
+              <button class="chip">주수익/부수익</button>
+              <button class="chip">근로/사업/투자</button>
+              <button class="chip">최신순 ↓</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>날짜</th><th>구분</th><th>유형</th><th>메모</th><th>금액</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>2026-04-14</td>
+                  <td><span class="badge neutral">주수익</span></td>
+                  <td>근로소득</td>
+                  <td>4월 급여</td>
+                  <td><strong style="color:var(--green)">₩4,800,000</strong></td>
+                </tr>
+                <tr>
+                  <td>2026-04-16</td>
+                  <td><span class="badge warn">부수익</span></td>
+                  <td>투자소득</td>
+                  <td>배당금</td>
+                  <td><strong style="color:var(--green)">₩120,000</strong></td>
+                </tr>
+                <tr>
+                  <td>2026-04-08</td>
+                  <td><span class="badge warn">부수익</span></td>
+                  <td>기타</td>
+                  <td>중고거래</td>
+                  <td><strong style="color:var(--green)">₩85,000</strong></td>
+                </tr>
+                <tr>
+                  <td>2026-04-01</td>
+                  <td><span class="badge warn">부수익</span></td>
+                  <td>사업소득</td>
+                  <td>사이드 프로젝트</td>
+                  <td><strong style="color:var(--green)">₩560,000</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="panel orange-bg">
+            <div class="panel-title">
+              <h3><span class="panel-emoji">✏️</span>수익 등록 / 수정</h3>
+              <span class="panel-sub">최소 입력 흐름</span>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label>📅 수익 일자 *</label>
+                <input type="date" value="2026-04-16" />
+              </div>
+              <div class="field">
+                <label>💰 금액 *</label>
+                <input type="text" value="120,000" />
+              </div>
+              <div class="field">
+                <label>📂 수익 구분 *</label>
+                <select>
+                  <option>부수익</option>
+                  <option>주수익</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>🏷️ 수익 유형 *</label>
+                <select>
+                  <option>투자소득</option>
+                  <option>근로소득</option>
+                  <option>사업소득</option>
+                  <option>기타소득</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>🔖 카테고리</label>
+                <select>
+                  <option>배당</option>
+                  <option>이자</option>
+                  <option>매각차익</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>↕️ 정렬 기준</label>
+                <select>
+                  <option>최신순</option>
+                  <option>금액순</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label>📝 메모</label>
+                <textarea rows="3">ETF 배당금 입금</textarea>
+              </div>
+            </div>
+            <div class="toolbar" style="margin-top:14px">
+              <button class="btn success">💾 저장</button>
+              <button class="btn plain">취소</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════ 지출 관리 화면 ════ -->
+      <section class="screen" id="expense">
+        <div class="panel yellow-bg">
+          <div class="panel-title">
+            <h3><span class="panel-emoji">🛒</span>지출 관리</h3>
+            <span class="panel-sub">고정/변동 구조와 카테고리 분석</span>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi" data-emoji="🛒">
+              <label>총지출</label>
+              <strong>₩3,120,000</strong>
+              <span class="delta warn">전월 대비 +3.4%</span>
+            </div>
+            <div class="kpi" data-emoji="🏠">
+              <label>고정지출</label>
+              <strong>₩1,980,000</strong>
+              <span class="delta bad">전체의 63%</span>
+            </div>
+            <div class="kpi" data-emoji="🎠">
+              <label>변동지출</label>
+              <strong>₩1,140,000</strong>
+              <span class="delta good">전체의 37%</span>
+            </div>
+            <div class="kpi" data-emoji="🏆">
+              <label>상위 카테고리</label>
+              <strong>주거비</strong>
+              <span class="delta warn">₩950,000</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel blue-bg">
+            <div class="panel-title">
+              <h3><span class="panel-emoji">🍩</span>카테고리 비중</h3>
+              <span class="panel-sub">지출 분포 시각화</span>
+            </div>
+            <div class="donut-wrap">
+              <div class="donut">지출<br/>분포</div>
+            </div>
+            <div class="chart-legend" style="justify-content:center; margin-top:8px;">
+              <span><i class="legend-dot" style="background:var(--blue)"></i>주거비 34%</span>
+              <span><i class="legend-dot" style="background:var(--green)"></i>식비 22%</span>
+              <span><i class="legend-dot" style="background:var(--orange)"></i>여가 20%</span>
+              <span><i class="legend-dot" style="background:var(--purple)"></i>보험/통신 24%</span>
+            </div>
+          </div>
+
+          <div class="panel orange-bg">
+            <div class="panel-title">
+              <h3><span class="panel-emoji">✏️</span>지출 등록</h3>
+              <span class="panel-sub">결제수단 · 상세 카테고리 지원</span>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label>📅 지출 일자 *</label>
+                <input type="date" value="2026-04-15" />
+              </div>
+              <div class="field">
+                <label>💸 금액 *</label>
+                <input type="text" value="38,000" />
+              </div>
+              <div class="field">
+                <label>📂 지출 구분 *</label>
+                <select>
+                  <option>변동</option>
+                  <option>고정</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>🏷️ 카테고리 *</label>
+                <select>
+                  <option>식비</option>
+                  <option>주거비</option>
+                  <option>여가</option>
+                  <option>보험/통신</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>🔖 상세 카테고리</label>
+                <input type="text" value="외식" />
+              </div>
+              <div class="field">
+                <label>💳 결제수단</label>
+                <select>
+                  <option>카드</option>
+                  <option>현금</option>
+                  <option>계좌이체</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label>📝 메모</label>
+                <textarea rows="2">점심 약속</textarea>
+              </div>
+            </div>
+            <div class="toolbar" style="margin-top:14px">
+              <button class="btn success">💾 저장</button>
+              <button class="btn plain">취소</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════ 자산 · 부채 화면 ════ -->
+      <section class="screen" id="assets">
+        <div class="grid-2">
+          <div class="panel green-bg">
+            <div class="panel-title">
+              <h3><span class="panel-emoji">🏦</span>자산 현황</h3>
+              <span class="panel-sub">총자산 구성 항목</span>
+            </div>
+            <div class="asset-bar-wrap">
+              <div class="asset-bar-item">
+                <label>현금</label>
+                <div class="asset-bar-bg">
+                  <div class="asset-bar-fill" style="width:3.4%;background:var(--yellow)"></div>
+                </div>
+                <span>₩450만</span>
+              </div>
+              <div class="asset-bar-item">
+                <label>예금</label>
+                <div class="asset-bar-bg">
+                  <div class="asset-bar-fill" style="width:21.8%;background:var(--blue)"></div>
+                </div>
+                <span>₩2,800만</span>
+              </div>
+              <div class="asset-bar-item">
+                <label>적금</label>
+                <div class="asset-bar-bg">
+                  <div class="asset-bar-fill" style="width:9.3%;background:var(--orange)"></div>
+                </div>
+                <span>₩1,200만</span>
+              </div>
+              <div class="asset-bar-item">
+                <label>투자자산</label>
+                <div class="asset-bar-bg">
+                  <div class="asset-bar-fill" style="width:28%;background:var(--green)"></div>
+                </div>
+                <span>₩3,600만</span>
+              </div>
+              <div class="asset-bar-item">
+                <label>부동산</label>
+                <div class="asset-bar-bg">
+                  <div class="asset-bar-fill" style="width:37.4%;background:var(--purple)"></div>
+                </div>
+                <span>₩4,800만</span>
+              </div>
+            </div>
+            <div style="margin-top:14px; padding:12px; background:white; border:2px solid var(--border-ink); border-radius:12px; text-align:center;">
+              <span style="font-family:'Gaegu',cursive; font-size:16px; font-weight:700;">🏆 총자산 합계: <span style="color:var(--green);">₩128,400,000</span></span>
+            </div>
+          </div>
+
+          <div class="panel orange-bg">
+            <div class="panel-title">
+              <h3><span class="panel-emoji">⚠️</span>부채 현황</h3>
+              <span class="panel-sub">유형별 합계 · 순자산 연결</span>
+            </div>
+            <div class="list">
+              <div class="list-row">
+                <div class="list-date" style="font-size:12px;">전세대출</div>
+                <div class="list-main">
+                  <strong>₩22,000,000</strong>
+                  <small>상환 진행중</small>
+                </div>
+                <span class="badge warn">장기</span>
+              </div>
+              <div class="list-row">
+                <div class="list-date" style="font-size:12px;">신용대출</div>
+                <div class="list-main">
+                  <strong>₩6,000,000</strong>
+                  <small>월 상환 중</small>
+                </div>
+                <span class="badge expense">주의!</span>
+              </div>
+              <div class="list-row">
+                <div class="list-date" style="font-size:12px;">카드대금</div>
+                <div class="list-main">
+                  <strong>₩1,200,000</strong>
+                  <small>당월 청구</small>
+                </div>
+                <span class="badge neutral">단기</span>
+              </div>
+            </div>
+            <div style="margin-top:14px; padding:12px; background:white; border:2px solid var(--border-ink); border-radius:12px; text-align:center;">
+              <span style="font-family:'Gaegu',cursive; font-size:14px; font-weight:700;">총부채: <span style="color:var(--red);">₩29,200,000</span></span>
+              <span style="margin:0 12px; color:#CCC;">|</span>
+              <span style="font-family:'Gaegu',cursive; font-size:14px; font-weight:700;">순자산: <span style="color:var(--green);">₩99,200,000</span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <h3><span class="panel-emoji">📈</span>순자산 변화 추이</h3>
+            <span class="panel-sub">자산 - 부채</span>
+          </div>
+          <div class="chart-wrap" style="height:160px;">
+            <div class="line-chart">
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                <polyline points="0,75 15,71 30,66 45,60 60,55 75,49 100,42"
+                  fill="none" stroke="var(--green)" stroke-width="4"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="0" cy="75" r="3" fill="var(--green)"/>
+                <circle cx="15" cy="71" r="3" fill="var(--green)"/>
+                <circle cx="30" cy="66" r="3" fill="var(--green)"/>
+                <circle cx="45" cy="60" r="3" fill="var(--green)"/>
+                <circle cx="60" cy="55" r="3" fill="var(--green)"/>
+                <circle cx="75" cy="49" r="3" fill="var(--green)"/>
+                <circle cx="100" cy="42" r="3" fill="var(--green)"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════ 통합 분석 화면 ════ -->
+      <section class="screen" id="analysis">
+        <div class="panel yellow-bg">
+          <div class="panel-title">
+            <h3><span class="panel-emoji">🔬</span>통합 재무 분석</h3>
+            <span class="panel-sub">수익 · 지출 · 자산 · 부채 통합</span>
+          </div>
+          <div class="toolbar">
+            <button class="chip">월간</button>
+            <button class="chip">분기</button>
+            <button class="chip">연간</button>
+            <button class="chip">직접 선택</button>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi" data-emoji="💎">
+              <label>저축률</label>
+              <strong>54.5%</strong>
+              <span class="delta good">목표 초과!</span>
+            </div>
+            <div class="kpi" data-emoji="🛒">
+              <label>소비율</label>
+              <strong>45.5%</strong>
+              <span class="delta warn">관리 가능</span>
+            </div>
+            <div class="kpi" data-emoji="⚠️">
+              <label>부채비율</label>
+              <strong>22.1%</strong>
+              <span class="delta good">안정 구간</span>
+            </div>
+            <div class="kpi" data-emoji="🚀">
+              <label>자산 증가율</label>
+              <strong>7.8%</strong>
+              <span class="delta good">전년 대비</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="panel">
+            <div class="panel-title">
+              <h3><span class="panel-emoji">📊</span>연도별 수익 vs 지출</h3>
+              <span class="panel-sub">비교 차트</span>
+            </div>
+            <div class="chart-wrap" style="height:180px;">
+              <div class="bars">
+                <div class="bar-group">
+                  <div class="bar income" style="height:54%"></div>
+                  <div class="bar expense" style="height:45%"></div>
+                </div>
+                <div class="bar-group">
+                  <div class="bar income" style="height:60%"></div>
+                  <div class="bar expense" style="height:47%"></div>
+                </div>
+                <div class="bar-group">
+                  <div class="bar income" style="height:69%"></div>
+                  <div class="bar expense" style="height:51%"></div>
+                </div>
+                <div class="bar-group">
+                  <div class="bar income" style="height:82%"></div>
+                  <div class="bar expense" style="height:58%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel blue-bg">
+            <div class="panel-title">
+              <h3><span class="panel-emoji">🏆</span>투자 항목 TOP 3</h3>
+              <span class="panel-sub">가장 큰 수익을 낸 항목</span>
+            </div>
+            <div class="list">
+              <div class="list-row">
+                <div class="list-date" style="font-size:12px;">🥇 1위</div>
+                <div class="list-main">
+                  <strong>부동산 시세 상승</strong>
+                  <small>세종·춘천·김음 지역</small>
+                </div>
+                <span class="badge income" style="font-size:11px;">₩5.28억↑</span>
+              </div>
+              <div class="list-row">
+                <div class="list-date" style="font-size:12px;">🥈 2위</div>
+                <div class="list-main">
+                  <strong>미국 주식 수익</strong>
+                  <small>실현수익 + 자산가치 증가</small>
+                </div>
+                <span class="badge income" style="font-size:11px;">₩3.05억↑</span>
+              </div>
+              <div class="list-row">
+                <div class="list-date" style="font-size:12px;">🥉 3위</div>
+                <div class="list-main">
+                  <strong>사업소득</strong>
+                  <small>쉐어하우스 운영 및 기타</small>
+                </div>
+                <span class="badge income" style="font-size:11px;">₩2.73억↑</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel orange-bg">
+            <div class="panel-title">
+              <h3><span class="panel-emoji">💡</span>AI 인사이트</h3>
+              <span class="panel-sub">해석 중심 UX</span>
+            </div>
+            <div class="insight">
+              <div class="insight-card">
+                <span class="insight-emoji">🎯</span>
+                <div>
+                  <strong>수익 증가 대비 자산 증가 양호</strong>
+                  <p>지출 통제가 유지되어 순자산 개선으로 연결되고 있어요!</p>
+                </div>
+              </div>
+              <div class="insight-card">
+                <span class="insight-emoji">🔧</span>
+                <div>
+                  <strong>고정비 리밸런싱 추천</strong>
+                  <p>보험료, 통신비, 구독성 비용을 합산 점검해 절감 여지를 확인하세요!</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════ 보고서 화면 ════ -->
+      <section class="screen" id="report">
+        <div class="grid-2">
+          <div class="panel yellow-bg">
+            <div class="panel-title">
+              <h3><span class="panel-emoji">🖨️</span>PDF 보고서 생성</h3>
+              <span class="panel-sub">기간 · 유형 · 항목 선택</span>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label>📅 시작일</label>
+                <input type="date" value="2026-04-01" />
+              </div>
+              <div class="field">
+                <label>📅 종료일</label>
+                <input type="date" value="2026-04-30" />
+              </div>
+              <div class="field">
+                <label>📋 보고서 유형</label>
+                <select>
+                  <option>월간 보고서</option>
+                  <option>분기 보고서</option>
+                  <option>연간 보고서</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>🎨 템플릿</label>
+                <select>
+                  <option>Executive Summary</option>
+                  <option>Detailed Analysis</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label>📌 포함 항목</label>
+                <div class="toolbar" style="margin-bottom:0; flex-wrap:wrap;">
+                  <button class="chip" style="background:#E8F5E9; border-color:var(--green);">✅ 수익 분석</button>
+                  <button class="chip" style="background:#FFEBEE; border-color:var(--red);">✅ 지출 분석</button>
+                  <button class="chip" style="background:#E3F2FD; border-color:var(--blue);">✅ 자산/부채</button>
+                  <button class="chip">📊 차트 포함</button>
+                  <button class="chip">💡 인사이트</button>
+                </div>
+              </div>
+            </div>
+            <div class="toolbar" style="margin-top:16px">
+              <button class="btn plain">🔍 미리보기</button>
+              <button class="btn primary">📄 PDF 생성</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">
+              <h3><span class="panel-emoji">📄</span>보고서 미리보기</h3>
+              <span class="panel-sub">요약 수치 + 차트 + 코멘트</span>
+            </div>
+            <div class="report-preview">
+              <h4>🌟 2026년 4월 재무 리포트</h4>
+              <p style="font-size:12px;color:var(--ink-soft);margin-top:4px;">기간: 2026-04-01 ~ 2026-04-30</p>
+              <div class="kpi-grid" style="grid-template-columns:repeat(2,1fr); margin-top:14px;">
+                <div class="kpi" data-emoji="💰">
+                  <label>총수익</label>
+                  <strong style="font-size:16px;">₩6,850,000</strong>
+                </div>
+                <div class="kpi" data-emoji="🛒">
+                  <label>총지출</label>
+                  <strong style="font-size:16px;">₩3,120,000</strong>
+                </div>
+                <div class="kpi" data-emoji="🏦">
+                  <label>총자산</label>
+                  <strong style="font-size:16px;">₩157,200,000</strong>
+                </div>
+                <div class="kpi" data-emoji="⚠️">
+                  <label>총부채</label>
+                  <strong style="font-size:16px;">₩28,800,000</strong>
+                </div>
+              </div>
+              <div class="insight-card" style="margin-top:14px;">
+                <span class="insight-emoji">📝</span>
+                <div>
+                  <p>이번 달은 투자소득 증가와 안정적인 지출 통제로 순자산이 개선되었습니다. 주거비 중심의 고정비 구조는 다음 달 리밸런싱 우선 검토 항목입니다. 💪</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 모바일 하단 nav -->
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="active" data-screen="dashboard">🏠<span>홈</span></button>
+    <button data-screen="income">💵<span>수익</span></button>
+    <button data-screen="expense">🛒<span>지출</span></button>
+    <button data-screen="analysis">📊<span>분석</span></button>
+    <button data-screen="report">📋<span>보고서</span></button>
+  </nav>
+
+  <script>
+    const meta = {
+      dashboard: { title: '🏠 대시보드', desc: '전체 재무 상태를 한눈에 파악하고 빠르게 기록할 수 있는 홈 화면' },
+      income:    { title: '💵 수익 관리', desc: '수익 조회, 필터, 통계, 등록/수정을 한 화면에서 처리' },
+      expense:   { title: '🛒 지출 관리', desc: '고정/변동 분류와 카테고리 분석을 중심으로 한 지출 화면' },
+      assets:    { title: '🏦 자산 · 부채', desc: '시점별 자산과 부채를 관리하고 순자산 변화를 확인' },
+      analysis:  { title: '📊 통합 분석', desc: '핵심 KPI와 해석형 인사이트를 함께 제공하는 분석 화면' },
+      report:    { title: '📋 보고서', desc: '기간 선택부터 PDF 생성까지 이어지는 리포트 플로우' }
+    };
+
+    const allNavBtns  = document.querySelectorAll('[data-screen]');
+    const allScreens  = document.querySelectorAll('.screen');
+    const titleEl     = document.getElementById('screenTitle');
+    const descEl      = document.getElementById('screenDesc');
+
+    function activate(id) {
+      allScreens.forEach(s => s.classList.toggle('active', s.id === id));
+      allNavBtns.forEach(b => b.classList.toggle('active', b.dataset.screen === id));
+      titleEl.textContent = meta[id].title;
+      descEl.textContent  = meta[id].desc;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    allNavBtns.forEach(btn => {
+      btn.addEventListener('click', () => activate(btn.dataset.screen));
+    });
+
+    // 빠른 등록 버튼 → 수익 화면으로
+    document.getElementById('quickAddBtn').addEventListener('click', () => activate('income'));
+  </script>
+</body>
+</html>
